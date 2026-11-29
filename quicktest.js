@@ -1,3 +1,4 @@
+
 const button = document.querySelector('.btn');
 
 const header = document.querySelector('h1');
@@ -22,7 +23,16 @@ const randomMessage = document.querySelector(`.random-message`);
 
 const resetCount = document.querySelector(`.resetCount`);
 
+const totalViewDisplay = document.querySelector(`.total-views`);
+
 const tracker = [0,0,0,0];
+
+const downloadCounts = document.querySelector(`.download-counts`);
+
+const loadCounts = document.querySelector(`#load-counts`);
+
+const counter = document.querySelector('.count');
+
 
 const messages = [
     
@@ -33,7 +43,18 @@ const messages = [
 
 ];
 
-const counter = document.querySelector('.count');
+loadCounts.addEventListener(`change`,  async () => {
+
+    const file = loadCounts.files[0];
+
+    if(!file) return;
+
+    const text = await file.text();
+    const savedCounts = JSON.parse(text);
+    console.log(savedCounts);
+    console.log(savedCounts[1]);
+    console.log(text);
+})
 
 resetCount.addEventListener(`click`, () => {
 
@@ -122,6 +143,23 @@ minus.addEventListener('click', () => {
 
 })
 
+downloadCounts.addEventListener(`click`, () => {
+
+    const json = JSON.stringify(tracker);
+
+    const file = new Blob([json], {type: "application/json"});
+    const url = URL.createObjectURL(file);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "view-counts.json";
+    link.click();
+
+    URL.revokeObjectURL(url);
+
+
+})
+
 function updateHeading () {
 
 
@@ -164,6 +202,8 @@ function updateMessage () {
 
 function displayCount() {
 
+    let totalViews = 0;
+
 
     if (tracker[messageIndex] === 1) { 
     
@@ -174,6 +214,14 @@ function displayCount() {
         counter.textContent = `Shown ${tracker[messageIndex]} times`;
 
     }
+
+    for (let i =0; i < tracker.length; i++){
+
+        totalViews += tracker[i];
+    }
+
+    totalViewDisplay.textContent = `Total views: ${totalViews}`;
+
 
 }
 
