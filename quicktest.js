@@ -25,7 +25,7 @@ const resetCount = document.querySelector(`.resetCount`);
 
 const totalViewDisplay = document.querySelector(`.total-views`);
 
-const tracker = [0,0,0,0];
+let tracker = [0,0,0,0];
 
 const downloadCounts = document.querySelector(`.download-counts`);
 
@@ -50,10 +50,30 @@ loadCounts.addEventListener(`change`,  async () => {
     if(!file) return;
 
     const text = await file.text();
-    const savedCounts = JSON.parse(text);
-    console.log(savedCounts);
-    console.log(savedCounts[1]);
-    console.log(text);
+    let savedCounts;
+    try {
+
+        savedCounts = JSON.parse(text);
+
+        
+    }catch {
+        alert("This file contains invalid JSON");
+        return;
+    }
+    if(!Array.isArray(savedCounts) || savedCounts.length !== messages.length){
+        alert("Choose a file with one count per message.")
+        return;
+    }
+    for(let i = 0; i < savedCounts.length; i++){
+
+        if(!Number.isInteger(savedCounts[i]) || savedCounts[i] < 0){
+            alert("Each count must be a whole number zero or greater");
+            return;
+        }
+    }
+    tracker = savedCounts;
+    saveCounts();
+    displayCount();
 })
 
 resetCount.addEventListener(`click`, () => {
@@ -62,7 +82,7 @@ resetCount.addEventListener(`click`, () => {
 
         tracker[i] = 0;
     }
-
+    saveCounts();
     displayCount();
 
 })
@@ -193,7 +213,7 @@ function updateMessage () {
     messagePosition.textContent = `${messageIndex + 1} of ${messages.length}`;
 
     tracker[messageIndex] += 1;
-
+    saveCounts();
     displayCount();
 
 
@@ -221,6 +241,15 @@ function displayCount() {
     }
 
     totalViewDisplay.textContent = `Total views: ${totalViews}`;
+
+
+}
+
+function saveCounts(){
+
+    const json = JSON.stringify(tracker);
+
+    localStorage.setItem("viewCounts", json);
 
 
 }
