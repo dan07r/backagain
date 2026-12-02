@@ -60,16 +60,9 @@ loadCounts.addEventListener(`change`,  async () => {
         alert("This file contains invalid JSON");
         return;
     }
-    if(!Array.isArray(savedCounts) || savedCounts.length !== messages.length){
-        alert("Choose a file with one count per message.")
+    if(areCountsValid(savedCounts) === false){
+        alert("Choose a file with one nonnegative whole-number count per message.")
         return;
-    }
-    for(let i = 0; i < savedCounts.length; i++){
-
-        if(!Number.isInteger(savedCounts[i]) || savedCounts[i] < 0){
-            alert("Each count must be a whole number zero or greater");
-            return;
-        }
     }
     tracker = savedCounts;
     saveCounts();
@@ -251,6 +244,34 @@ function saveCounts(){
 
     localStorage.setItem("viewCounts", json);
 
+
+}
+
+const savedText = localStorage.getItem("viewCounts");
+
+if (savedText !== null) {
+
+    tracker = JSON.parse(savedText);
+}
+
+function areCountsValid(counts) {
+
+    if(!Array.isArray(counts) || counts.length !== messages.length){
+
+        return false;
+
+    }else {
+        for(let i = 0; i < counts.length; i++){
+
+            if(!Number.isInteger(counts[i])){
+                return false;
+            }else if (counts[i] < 0) {
+                    return false;
+                    }
+        }
+        return true;
+
+    }  
 
 }
 
